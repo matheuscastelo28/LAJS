@@ -3,8 +3,8 @@
 ## 1. Contexto do projeto
 
 * O que é: sistema web simples para o LAJS (Laboratório Audiovisual das Juventudes, Quixadá-CE) controlar quem retira e quem devolve cada equipamento.
-* Quem usa: os professores/oficineiros: Matheus, Josi, Hilbert, Keverson e Cauã.
-* Equipamentos: computador, microfone, celular, tablet e câmera.
+* Quem usa: os professores/oficineiros: Matheus, Cauã, Keverson, Josi e Madison, cada um com o seu e-mail e senha (Supabase Auth).
+* Equipamentos: microfone, tablet, notebook, celular e iPad. Identidade visual: rosa, roxo e violeta, estilo infantil.
 * Dono do projeto: Matheus (Técnico de TI, oficineiro da Trilha de TI). Ele usa este sistema como projeto final de uma turma de 5 alunos (12 a 17 anos): os alunos montam uma versão parecida pelo navegador (chat + GitHub + Supabase), e este repositório é a versão de referência do professor.
 * Idioma: tudo em português do Brasil (interface, comentários do código, README).
 * Nível do código: simples e legível, para ser explicado a iniciantes. Evite frameworks, build e bibliotecas desnecessárias.
@@ -26,7 +26,7 @@ Este projeto é completamente novo e separado. O dono trabalha com clientes reai
 
 * No código do site entra somente a Project URL e a Publishable key (anon) do Supabase. Nunca coloque no código, no repositório, em logs ou em mensagens a chave `secret` / `service_role`, a senha do banco ou tokens.
 * Não crie arquivo `.env` com segredos dentro do repositório. Se precisar de algo local, use `.env.local` e confirme que está no `.gitignore`.
-* Acesso ao banco: papel `anon` com RLS ativado. É um sistema de treino com dados de teste; deixe isso claro no README. Não existe política de DELETE. Para uso real, o próximo passo seria login e regras por usuário (documente, mas não implemente agora).
+* Acesso ao banco: login por professor (Supabase Auth, e-mail e senha) e papel `authenticated` com RLS ativado; só quem está na tabela `professores` lê ou grava. Não existe política de DELETE. Senhas nunca vão para o chat nem para o repositório. E-mails dos professores ficam só no Supabase, não no repositório. Sistema de treino: deixe isso claro no README.
 * Não coloque dados pessoais reais além do primeiro nome dos professores já listados.
 
 ## 4. Especificação do sistema
@@ -35,17 +35,18 @@ Arquivos base (fonte da verdade): `index.html` (site completo, arquivo único, `
 
 Tabelas (nomes e colunas intocáveis):
 
+* `professores(id → auth.users, nome)`
 * `equipamentos(id, nome, tipo, estado)`
-* `emprestimos(id, id_equipamento FK→equipamentos.id, responsavel, data_retirada, data_devolucao, status)` com `status` em `'Emprestado'` ou `'Devolvido'` (primeira letra maiúscula)
+* `emprestimos(id, id_equipamento FK→equipamentos.id, id_professor FK→professores.id, responsavel, data_retirada, data_devolucao, status)` com `status` em `'Emprestado'` ou `'Devolvido'` (primeira letra maiúscula)
 
 Regras de negócio:
 
 * 1 linha = 1 empréstimo. Devolver = atualizar `status` para `Devolvido` e preencher `data_devolucao`. Nunca apagar linhas.
-* Equipamento com status `Emprestado` não pode ser emprestado de novo.
+* Equipamento com status `Emprestado` não pode ser emprestado de novo (tela e índice único parcial no banco, contra cliques simultâneos).
 * Data de retirada não pode ser futura.
-* Responsáveis possíveis: Matheus, Josi, Hilbert, Keverson, Cauã (lista `PROFESSORES` no código).
+* O responsável é o professor logado (nomes vêm da tabela `professores`: Matheus, Cauã, Keverson, Josi, Madison).
 
-Telas: `tela-painel` (contadores, busca, filtros, lista), `tela-novo` (escolher equipamento, professor e data) e `tela-devolver` (lista de emprestados e botão Devolver com confirmação).
+Telas: `tela-painel` (contadores, busca, filtros, lista), `tela-login`, `tela-novo` (escolher equipamento e data; professor = quem está logado) e `tela-devolver` (lista de emprestados e botão Devolver com confirmação).
 
 ## 5. Como trabalhar
 

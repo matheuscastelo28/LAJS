@@ -3,84 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1E3A8A">
+<meta name="theme-color" content="#7C3AED">
 <title>Equipamentos · LAJS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
   :root{
-    --azul:#2563EB;--azul-esc:#1E3A8A;--azul-claro:#DBEAFE;
+    --rosa:#EC4899;--rosa-claro:#FCE7F3;--violeta:#7C3AED;--roxo:#5B21B6;--lilas:#EDE9FE;
     --verde:#059669;--verde-claro:#D1FAE5;--laranja:#C2410C;--laranja-claro:#FFEDD5;
-    --vermelho:#DC2626;--fundo:#EEF2F7;--borda:#E2E8F0;--texto:#0F172A;--suave:#64748B;
-    --sombra:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06)
+    --vermelho:#DC2626;--fundo:#FDF4FF;--borda:#F0D9F7;--texto:#2E1065;--suave:#7E6A96;
+    --sombra:0 2px 4px rgba(91,33,182,.07),0 6px 18px rgba(124,58,237,.12)
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:16px}
-  header{background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;padding:22px 20px 56px}
+  body{margin:0;font-family:"Trebuchet MS",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:16px}
+  header{background:linear-gradient(135deg,#5B21B6,#7C3AED 55%,#EC4899);color:#fff;padding:22px 20px 60px}
   .topo{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
-  .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px}
-  header h1{margin:0;font-size:20px;letter-spacing:-.2px}
-  header p{margin:2px 0 0;font-size:13px;opacity:.85}
-  main{max-width:520px;margin:-36px auto 0;padding:0 16px 110px}
-  .painel-caixa{background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:16px}
+  .logo{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:26px}
+  header h1{margin:0;font-size:21px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.9}
+  .topo .quem{margin-left:auto;text-align:right;font-size:13px}
+  .topo .quem button{margin-top:4px;border:0;background:rgba(255,255,255,.22);color:#fff;font-weight:700;border-radius:10px;padding:6px 12px;cursor:pointer;font-family:inherit}
+  main{max-width:520px;margin:-38px auto 0;padding:0 16px 110px}
+  .painel-caixa{background:#fff;border-radius:24px;box-shadow:var(--sombra);padding:18px}
   .tela{display:none}.tela.ativa{display:block}
-  h2{font-size:20px;margin:0 0 4px}
+  h2{font-size:21px;margin:0 0 4px}
   .sub{color:var(--suave);font-size:14px;margin:0 0 6px}
   .passo{display:flex;align-items:center;gap:10px;font-weight:700;margin:22px 0 10px}
-  .passo b{width:26px;height:26px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:13px}
+  .passo b{width:28px;height:28px;border-radius:50%;background:var(--rosa);color:#fff;display:grid;place-items:center;font-size:14px}
 
   /* painel */
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .stat{border-radius:16px;padding:14px 16px}
-  .stat .n{font-size:32px;font-weight:800;line-height:1}
-  .stat .l{font-size:13px;font-weight:600;margin-top:4px}
-  .stat.laranja{background:var(--laranja-claro);color:var(--laranja)}
-  .stat.verde{background:var(--verde-claro);color:#047857}
+  .stat{border-radius:20px;padding:14px 16px}
+  .stat .n{font-size:34px;font-weight:800;line-height:1}
+  .stat .l{font-size:13px;font-weight:700;margin-top:4px}
+  .stat.laranja{background:var(--rosa-claro);color:#BE185D}
+  .stat.verde{background:var(--lilas);color:var(--roxo)}
   .busca{position:relative;margin-top:16px}
-  .busca span{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
-  input[type=search],input[type=date]{width:100%;padding:14px 14px 14px 42px;font-size:16px;border:1.5px solid var(--borda);border-radius:14px;background:#F8FAFC;outline:none}
-  input[type=date]{padding-left:14px}
-  input:focus{border-color:var(--azul);background:#fff}
+  .busca span{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
+  input[type=search],input[type=date],input[type=email],input[type=password]{width:100%;padding:14px;font-size:16px;border:2px solid var(--borda);border-radius:16px;background:#FFFAFF;outline:none;font-family:inherit;color:var(--texto)}
+  input[type=search]{padding-left:42px}
+  input:focus{border-color:var(--violeta);background:#fff}
   input.erro{border-color:var(--vermelho)}
-  .filtros{display:flex;gap:6px;margin:12px 0 4px;background:#F1F5F9;padding:5px;border-radius:14px}
-  .filtros button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:13px;color:var(--suave);cursor:pointer}
-  .filtros button.ativo{background:#fff;color:var(--azul);box-shadow:var(--sombra)}
-  .card{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:12px;margin-top:10px;box-shadow:var(--sombra)}
-  .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;background:#F1F5F9}
-  .card.emprestado .ico{background:var(--laranja-claro)}.card.devolvido .ico{background:var(--verde-claro)}
+  .filtros{display:flex;gap:6px;margin:12px 0 4px;background:var(--lilas);padding:5px;border-radius:16px}
+  .filtros button{flex:1;padding:10px 4px;border:0;border-radius:12px;background:transparent;font-weight:700;font-size:13px;color:var(--suave);cursor:pointer;font-family:inherit}
+  .filtros button.ativo{background:#fff;color:var(--violeta);box-shadow:var(--sombra)}
+  .card{display:flex;gap:12px;align-items:center;background:#fff;border:2px solid var(--borda);border-radius:20px;padding:12px;margin-top:10px}
+  .ico{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:25px;flex:none;background:var(--lilas)}
+  .card.emprestado .ico{background:var(--rosa-claro)}.card.devolvido .ico{background:var(--verde-claro)}
   .info{flex:1;min-width:0}
   .info .t{font-weight:800}
   .info .s{font-size:13px;color:var(--suave);margin-top:2px}
-  .pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
-  .pill.emprestado{background:var(--laranja-claro);color:var(--laranja)}
+  .pill{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;white-space:nowrap}
+  .pill.emprestado{background:var(--rosa-claro);color:#BE185D}
   .pill.devolvido{background:var(--verde-claro);color:#047857}
   .vazio{text-align:center;color:var(--suave);padding:34px 0}
-  .vazio .big{font-size:34px;display:block;margin-bottom:6px}
+  .vazio .big{font-size:36px;display:block;margin-bottom:6px}
 
   /* novo */
-  .grupo{font-size:12px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px}
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-  .tile{border:2px solid var(--borda);background:#fff;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--texto)}
-  .tile .e{font-size:26px;display:block}
-  .tile .n{font-size:12.5px;font-weight:700;margin-top:4px;display:block}
-  .tile.sel{border-color:var(--azul);background:var(--azul-claro)}
-  .tile.ocupado{opacity:.45;cursor:not-allowed;background:#F1F5F9}
-  .tile small{display:block;font-size:10.5px;color:var(--laranja);font-weight:800;margin-top:2px}
-  .chips{display:flex;flex-wrap:wrap;gap:10px}
-  .chip{border:2px solid var(--borda);background:#fff;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--texto)}
-  .chip.sel{border-color:var(--azul);background:var(--azul);color:#fff}
-  .msg-erro{color:var(--vermelho);font-size:13px;font-weight:600;margin-top:6px;min-height:16px}
-  .btn{display:block;width:100%;padding:17px;font-size:17px;font-weight:800;border:0;border-radius:16px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;cursor:pointer;margin-top:20px;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+  .tile{border:3px solid var(--borda);background:#fff;border-radius:20px;padding:14px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--texto)}
+  .tile .e{font-size:30px;display:block}
+  .tile .n{font-size:13px;font-weight:800;margin-top:4px;display:block}
+  .tile.sel{border-color:var(--violeta);background:var(--lilas)}
+  .tile.ocupado{opacity:.5;cursor:not-allowed;background:var(--rosa-claro)}
+  .tile small{display:block;font-size:10.5px;color:#BE185D;font-weight:800;margin-top:2px}
+  .eu{background:var(--lilas);border-radius:16px;padding:12px 14px;font-weight:700}
+  .msg-erro{color:var(--vermelho);font-size:13px;font-weight:700;margin-top:6px;min-height:16px}
+  .btn{display:block;width:100%;padding:17px;font-size:17px;font-weight:800;border:0;border-radius:20px;background:linear-gradient(135deg,#EC4899,#7C3AED);color:#fff;cursor:pointer;margin-top:20px;box-shadow:0 8px 18px rgba(124,58,237,.35);font-family:inherit}
   .btn:disabled{opacity:.5}
-  .btn-dev{border:0;background:var(--verde);color:#fff;font-weight:800;font-size:14px;padding:12px 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+  .btn-dev{border:0;background:var(--violeta);color:#fff;font-weight:800;font-size:14px;padding:12px 16px;border-radius:14px;cursor:pointer;white-space:nowrap;font-family:inherit}
+
+  /* login */
+  #tela-login{max-width:520px;margin:-38px auto 0;padding:0 16px 40px}
+  #tela-login label{display:block;font-weight:700;margin:14px 0 6px}
 
   /* navegação */
-  nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:496px;margin:0 auto;display:flex;background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(15,23,42,.18);padding:6px}
-  nav button{flex:1;padding:9px 4px;border:0;background:none;border-radius:14px;font-size:12px;font-weight:700;color:var(--suave);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+  nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:496px;margin:0 auto;display:none;background:#fff;border-radius:24px;box-shadow:0 8px 30px rgba(91,33,182,.25);padding:6px}
+  nav button{flex:1;padding:9px 4px;border:0;background:none;border-radius:18px;font-size:12px;font-weight:700;color:var(--suave);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
   nav button span{font-size:20px}
-  nav button.ativo{background:var(--azul-claro);color:var(--azul)}
-  #aviso{position:fixed;top:14px;left:14px;right:14px;max-width:492px;margin:0 auto;padding:14px 16px;border-radius:14px;color:#fff;font-weight:700;font-size:15px;display:none;z-index:10;box-shadow:var(--sombra)}
+  nav button.ativo{background:var(--rosa-claro);color:#BE185D}
+  #aviso{position:fixed;top:14px;left:14px;right:14px;max-width:492px;margin:0 auto;padding:14px 16px;border-radius:16px;color:#fff;font-weight:700;font-size:15px;display:none;z-index:10;box-shadow:var(--sombra)}
   #aviso.ok{background:var(--verde);display:block}#aviso.falha{background:var(--vermelho);display:block}
-  #config{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:14px;border-radius:14px;font-size:14px;margin-bottom:12px;display:none}
+  #config{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:14px;border-radius:14px;font-size:14px;margin:0 0 12px;display:none}
 </style>
 </head>
 <body>
@@ -88,12 +91,27 @@
 <header>
   <div class="topo">
     <div class="logo">🎬</div>
-    <div><h1>Equipamentos LAJS</h1><p>Controle de empréstimos</p></div>
+    <div><h1>Equipamentos LAJS</h1><p>Quem está com o quê?</p></div>
+    <div class="quem" id="quem" style="display:none"><div id="nome-prof"></div><button id="sair">Sair</button></div>
   </div>
 </header>
-<main>
-  <div id="config">Falta configurar: troque os dois <b>COLE_AQUI</b> no topo do script pela Project URL e pela Publishable key do Supabase.</div>
 
+<!-- LOGIN -->
+<section id="tela-login">
+  <div id="config">Falta configurar: troque os dois <b>COLE_AQUI</b> no topo do script pela Project URL e pela Publishable key do Supabase.</div>
+  <div class="painel-caixa">
+    <h2>Oi, professor! 👋</h2>
+    <p class="sub">Entre com o seu e-mail e a sua senha.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" autocomplete="username" placeholder="seu@email.com">
+    <label for="senha">Senha</label>
+    <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <div class="msg-erro" id="erro-login"></div>
+    <button class="btn" id="entrar">Entrar</button>
+  </div>
+</section>
+
+<main id="app" style="display:none">
   <!-- TELA 1: painel (Ler) -->
   <section id="tela-painel" class="tela ativa">
     <div class="painel-caixa">
@@ -115,13 +133,12 @@
   <section id="tela-novo" class="tela">
     <div class="painel-caixa">
       <h2>Novo empréstimo</h2>
-      <p class="sub">Escolha o equipamento e quem vai retirar.</p>
+      <p class="sub">Escolha o equipamento que você vai levar.</p>
       <div class="passo"><b>1</b> Qual equipamento?</div>
-      <div id="tiles"></div>
+      <div class="tiles" id="tiles"></div>
       <div class="msg-erro" id="erro-equipamento"></div>
       <div class="passo"><b>2</b> Quem está retirando?</div>
-      <div class="chips" id="chips"></div>
-      <div class="msg-erro" id="erro-responsavel"></div>
+      <div class="eu" id="eu"></div>
       <div class="passo"><b>3</b> Data de retirada</div>
       <input id="data_retirada" type="date">
       <div class="msg-erro" id="erro-data"></div>
@@ -139,7 +156,7 @@
   </section>
 </main>
 
-<nav>
+<nav id="nav">
   <button data-tela="tela-painel" class="ativo"><span>📋</span>Painel</button>
   <button data-tela="tela-novo"><span>➕</span>Novo</button>
   <button data-tela="tela-devolver"><span>↩️</span>Devolver</button>
@@ -151,14 +168,12 @@
   const SUPABASE_KEY = "COLE_AQUI"; // use a Publishable key (nunca a secret / service_role)
   // =====================================================
 
-  // Quem pode retirar equipamentos (edite aqui para incluir mais pessoas)
-  const PROFESSORES = ["Matheus", "Josi", "Hilbert", "Keverson", "Cauã"];
   // Ícone de cada tipo de equipamento
-  const ICONES = { "Computador": "💻", "Microfone": "🎤", "Celular": "📱", "Tablet": "📲", "Câmera": "📷" };
+  const ICONES = { "Microfone": "🎤", "Tablet": "📲", "Notebook": "💻", "Celular": "📱", "iPad": "🍎" };
 
   const configurado = SUPABASE_URL !== "COLE_AQUI" && SUPABASE_KEY !== "COLE_AQUI";
   const db = configurado ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-  let equipamentos = [], emprestimos = [], filtro = "Todos", selEquip = null, selResp = null;
+  let equipamentos = [], emprestimos = [], filtro = "Todos", selEquip = null, eu = null; // eu = {id, nome}
 
   const $ = (id) => document.getElementById(id);
   const hoje = () => new Date().toLocaleDateString("sv"); // AAAA-MM-DD no fuso do aparelho
@@ -180,11 +195,51 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------- LOGIN ----------
+  function mostrarLogin() {
+    eu = null;
+    $("tela-login").style.display = "block"; $("app").style.display = "none";
+    $("nav").style.display = "none"; $("quem").style.display = "none";
+  }
+
+  async function entrar() {
+    if (!configurado) return;
+    $("erro-login").textContent = "";
+    const email = $("email").value.trim(), senha = $("senha").value;
+    if (!email || !senha) { $("erro-login").textContent = "Preencha e-mail e senha."; return; }
+    $("entrar").disabled = true;
+    const { error } = await db.auth.signInWithPassword({ email, password: senha });
+    $("entrar").disabled = false;
+    if (error) { $("erro-login").textContent = "E-mail ou senha errados."; return; }
+    $("senha").value = "";
+    await iniciarApp();
+  }
+
+  async function sair() { await db.auth.signOut(); mostrarLogin(); }
+
+  // Depois do login: descobre o nome do professor e abre o app
+  async function iniciarApp() {
+    const { data: sess } = await db.auth.getSession();
+    if (!sess.session) return mostrarLogin();
+    const { data, error } = await db.from("professores").select("id, nome").eq("id", sess.session.user.id).maybeSingle();
+    if (error || !data) {
+      await db.auth.signOut(); mostrarLogin();
+      $("erro-login").textContent = "Seu e-mail ainda não foi liberado. Fale com o Matheus.";
+      return;
+    }
+    eu = data;
+    $("nome-prof").textContent = "Olá, " + eu.nome + "!";
+    $("eu").textContent = "🙋 " + eu.nome;
+    $("tela-login").style.display = "none"; $("app").style.display = "block";
+    $("nav").style.display = "flex"; $("quem").style.display = "block";
+    irPara("tela-painel");
+    await carregar();
+  }
+
   // ---------- LER dados do banco ----------
   async function carregar() {
-    if (!configurado) { $("config").style.display = "block"; return; }
     const [e, m] = await Promise.all([
-      db.from("equipamentos").select("*").order("nome"),
+      db.from("equipamentos").select("*").order("id"),
       db.from("emprestimos").select("*").order("id", { ascending: false })
     ]);
     if (e.error || m.error) {
@@ -222,32 +277,20 @@
     });
   }
 
-  // ---------- tela Novo: equipamentos (tiles) e professores (chips) ----------
+  // ---------- tela Novo: equipamentos (tiles) ----------
   function desenharNovo() {
-    const ocupados = new Set(ativos().map(x => x.id_equipamento));
-    if (selEquip && ocupados.has(selEquip)) selEquip = null;
+    const porId = {};
+    ativos().forEach(x => porId[x.id_equipamento] = x.responsavel);
+    if (selEquip && porId[selEquip]) selEquip = null;
     const box = $("tiles"); box.innerHTML = "";
-    const tipos = [...new Set(equipamentos.map(e => e.tipo || "Outros"))];
-    tipos.forEach(tipo => {
-      box.appendChild(el("div", "grupo", (ICONES[tipo] || "📦") + " " + tipo));
-      const grade = el("div", "tiles");
-      equipamentos.filter(e => (e.tipo || "Outros") === tipo).forEach(e => {
-        const ocupado = ocupados.has(e.id);
-        const t = el("button", "tile" + (ocupado ? " ocupado" : "") + (selEquip === e.id ? " sel" : ""));
-        t.type = "button"; t.dataset.id = e.id; t.disabled = ocupado;
-        t.append(el("span", "e", ICONES[tipo] || "📦"), el("span", "n", e.nome));
-        if (ocupado) t.appendChild(el("small", "", "Emprestado"));
-        t.onclick = () => { selEquip = e.id; $("erro-equipamento").textContent = ""; desenharNovo(); };
-        grade.appendChild(t);
-      });
-      box.appendChild(grade);
-    });
-    const chips = $("chips"); chips.innerHTML = "";
-    PROFESSORES.forEach(nome => {
-      const c = el("button", "chip" + (selResp === nome ? " sel" : ""), nome);
-      c.type = "button"; c.dataset.nome = nome;
-      c.onclick = () => { selResp = nome; $("erro-responsavel").textContent = ""; desenharNovo(); };
-      chips.appendChild(c);
+    equipamentos.forEach(e => {
+      const ocupado = e.id in porId;
+      const t = el("button", "tile" + (ocupado ? " ocupado" : "") + (selEquip === e.id ? " sel" : ""));
+      t.type = "button"; t.dataset.id = e.id; t.disabled = ocupado;
+      t.append(el("span", "e", ICONES[e.tipo] || "📦"), el("span", "n", e.nome));
+      if (ocupado) t.appendChild(el("small", "", "Com " + porId[e.id]));
+      t.onclick = () => { selEquip = e.id; $("erro-equipamento").textContent = ""; desenharNovo(); };
+      box.appendChild(t);
     });
   }
 
@@ -269,17 +312,15 @@
 
   // ---------- CRIAR empréstimo ----------
   function limparErros() {
-    ["equipamento", "responsavel", "data"].forEach(k => $("erro-" + k).textContent = "");
+    ["equipamento", "data"].forEach(k => $("erro-" + k).textContent = "");
     $("data_retirada").classList.remove("erro");
   }
 
   async function salvar() {
-    if (!configurado) return aviso("Configure a URL e a chave primeiro.", "falha");
     limparErros();
     const data_retirada = $("data_retirada").value;
     let ok = true;
     if (!selEquip) { $("erro-equipamento").textContent = "Escolha um equipamento."; ok = false; }
-    if (!selResp) { $("erro-responsavel").textContent = "Escolha quem está retirando."; ok = false; }
     if (!data_retirada) { $("erro-data").textContent = "Informe a data."; $("data_retirada").classList.add("erro"); ok = false; }
     else if (data_retirada > hoje()) { $("erro-data").textContent = "A data não pode ser no futuro."; $("data_retirada").classList.add("erro"); ok = false; }
     if (!ok) return;
@@ -290,10 +331,15 @@
     if (check.error) { $("salvar").disabled = false; console.error(check.error); return aviso("Erro ao consultar o banco.", "falha"); }
     if (check.data.length) { $("salvar").disabled = false; $("erro-equipamento").textContent = "Este equipamento já está emprestado."; await carregar(); return; }
 
-    const { error } = await db.from("emprestimos").insert({ id_equipamento: selEquip, responsavel: selResp, data_retirada, status: "Emprestado" });
+    const { error } = await db.from("emprestimos").insert({ id_equipamento: selEquip, id_professor: eu.id, responsavel: eu.nome, data_retirada, status: "Emprestado" });
     $("salvar").disabled = false;
-    if (error) { console.error(error); return aviso("Não salvou: " + error.message, "falha"); }
-    selEquip = null; selResp = null;
+    if (error) {
+      console.error(error);
+      // 23505 = o banco barrou: outro professor pegou no mesmo instante
+      if (error.code === "23505") { $("erro-equipamento").textContent = "Alguém acabou de pegar este equipamento."; await carregar(); return; }
+      return aviso("Não salvou: " + error.message, "falha");
+    }
+    selEquip = null;
     aviso("Salvo com sucesso!", "ok");
     await carregar(); irPara("tela-painel");
   }
@@ -316,9 +362,14 @@
   });
   $("busca").oninput = desenharPainel;
   $("salvar").onclick = salvar;
+  $("entrar").onclick = entrar;
+  $("senha").onkeydown = (ev) => { if (ev.key === "Enter") entrar(); };
+  $("sair").onclick = sair;
   $("data_retirada").oninput = () => { $("erro-data").textContent = ""; $("data_retirada").classList.remove("erro"); };
-  desenharNovo();
-  carregar();
+
+  // ---------- início ----------
+  if (!configurado) { $("config").style.display = "block"; }
+  else { iniciarApp(); }
 </script>
 </body>
 </html>
