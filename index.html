@@ -251,7 +251,7 @@
     const meu = p.data && p.data.find(x => x.user_id === sess.session.user.id);
     if (p.error || !meu) {
       await db.auth.signOut(); mostrarLogin();
-      $("erro-login").textContent = "Seu e-mail ainda não foi liberado. Fale com o Matheus.";
+      $("erro-login").textContent = "Seu e-mail ainda não foi liberado. Fale com o gerente.";
       return;
     }
     professores = p.data; eu = meu; selProf = ehGerente() ? null : eu.id;
