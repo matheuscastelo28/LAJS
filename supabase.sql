@@ -1,10 +1,14 @@
--- Controle de Equipamentos do LAJS (com login por professor)
--- Rode no SQL Editor do Supabase (ou via migração) num projeto NOVO.
+-- Controle de Equipamentos do LAJS (gerente + professores + login)
+-- Rode no SQL Editor do Supabase, num projeto NOVO.
 
--- 1) Professores: cada um está ligado a um usuário do Supabase Auth (e-mail + senha)
+-- 1) Professores: as pessoas que retiram equipamentos.
+--    user_id liga a pessoa ao login (e-mail + senha) do Supabase Auth. Pode ficar vazio.
+--    papel: 'gerente' escolhe quem retira e devolve qualquer item; 'professor' só em nome próprio.
 create table professores (
-  id uuid primary key references auth.users(id) on delete cascade,
-  nome text not null unique
+  id bigint generated always as identity primary key,
+  nome text not null unique,
+  papel text not null default 'professor' check (papel in ('gerente','professor')),
+  user_id uuid unique references auth.users(id) on delete set null
 );
 
 -- 2) Equipamentos
@@ -19,46 +23,70 @@ create table equipamentos (
 create table emprestimos (
   id bigint generated always as identity primary key,
   id_equipamento bigint not null references equipamentos(id),
-  id_professor uuid not null default auth.uid() references professores(id),
-  responsavel text not null,
+  id_professor bigint not null references professores(id),
+  registrado_por uuid default auth.uid(),
   data_retirada date not null default current_date,
+  data_prevista_devolucao date not null,
   data_devolucao date,
   status text not null default 'Emprestado'
-    check (status in ('Emprestado','Devolvido'))
+    check (status in ('Emprestado','Devolvido')),
+  check (data_prevista_devolucao >= data_retirada)
 );
 
--- Anti-conflito: um equipamento só pode ter UM empréstimo aberto por vez,
--- mesmo que dois professores cliquem no mesmo segundo.
+-- Anti-conflito: só 1 empréstimo aberto por equipamento, mesmo com cliques simultâneos
 create unique index um_emprestimo_aberto_por_equipamento
   on emprestimos (id_equipamento) where status = 'Emprestado';
 
--- 4) RLS: só professor cadastrado e logado (papel "authenticated") entra
+-- 4) Funções de apoio para o RLS (ficam num schema "private", fora da API)
+create schema if not exists private;
+
+create function private.meu_professor_id() returns bigint
+  language sql stable security definer set search_path = ''
+  as $$ select id from public.professores where user_id = (select auth.uid()) $$;
+
+create function private.sou_professor() returns boolean
+  language sql stable security definer set search_path = ''
+  as $$ select exists (select 1 from public.professores where user_id = (select auth.uid())) $$;
+
+create function private.sou_gerente() returns boolean
+  language sql stable security definer set search_path = ''
+  as $$ select exists (select 1 from public.professores where user_id = (select auth.uid()) and papel = 'gerente') $$;
+
+grant usage on schema private to authenticated;
+revoke execute on all functions in schema private from public, anon;
+grant execute on all functions in schema private to authenticated;
+
+-- 5) RLS: só quem tem login E está na tabela professores entra
 alter table professores enable row level security;
 alter table equipamentos enable row level security;
 alter table emprestimos enable row level security;
 
-create policy "ver o proprio perfil" on professores
-  for select to authenticated using (id = (select auth.uid()));
+create policy "ver professores" on professores
+  for select to authenticated using (private.sou_professor());
 
 create policy "ler equipamentos" on equipamentos
-  for select to authenticated
-  using (exists (select 1 from professores p where p.id = (select auth.uid())));
+  for select to authenticated using (private.sou_professor());
 
 create policy "ler emprestimos" on emprestimos
-  for select to authenticated
-  using (exists (select 1 from professores p where p.id = (select auth.uid())));
+  for select to authenticated using (private.sou_professor());
 
-create policy "criar emprestimo proprio" on emprestimos
+-- Criar: o gerente registra para qualquer professor; o professor só para si.
+create policy "criar emprestimo" on emprestimos
   for insert to authenticated
-  with check (id_professor = (select auth.uid()) and status = 'Emprestado');
+  with check (
+    status = 'Emprestado'
+    and registrado_por = (select auth.uid())
+    and (private.sou_gerente() or id_professor = private.meu_professor_id())
+  );
 
+-- Devolver: só empréstimo aberto; o gerente devolve qualquer um, o professor só o seu.
 create policy "registrar devolucao" on emprestimos
   for update to authenticated
-  using (exists (select 1 from professores p where p.id = (select auth.uid())))
-  with check (exists (select 1 from professores p where p.id = (select auth.uid())));
--- Nao existe politica de DELETE: ninguem apaga linhas.
+  using (status = 'Emprestado' and (private.sou_gerente() or id_professor = private.meu_professor_id()))
+  with check (status = 'Devolvido' and (private.sou_gerente() or id_professor = private.meu_professor_id()));
+-- Não existe política de DELETE: ninguém apaga linhas.
 
--- 5) Os 5 equipamentos do LAJS
+-- 6) Dados iniciais
 insert into equipamentos (nome, tipo) values
   ('Microfone','Microfone'),
   ('Tablet','Tablet'),
@@ -66,7 +94,14 @@ insert into equipamentos (nome, tipo) values
   ('Celular','Celular'),
   ('iPad','iPad');
 
--- 6) Depois de criar os 5 usuários em Authentication > Users, ligue cada um ao nome:
---   insert into professores (id, nome)
---   select id, 'Matheus' from auth.users where email = 'EMAIL_DO_MATHEUS';
---   (repita para Cauã, Keverson, Josi e Madison)
+insert into professores (nome, papel) values
+  ('Matheus','gerente'),
+  ('Cauã','professor'),
+  ('Keverson','professor'),
+  ('Josi','professor'),
+  ('Madison','professor');
+
+-- 7) Depois de criar cada usuário em Authentication > Users, ligue-o ao professor:
+--   update professores
+--   set user_id = (select id from auth.users where email = 'EMAIL_DO_PROFESSOR')
+--   where nome = 'Matheus';
