@@ -25,12 +25,12 @@ create table emprestimos (
   id_equipamento bigint not null references equipamentos(id),
   id_professor bigint not null references professores(id),
   registrado_por uuid default auth.uid(),
-  data_retirada date not null default current_date,
-  data_prevista_devolucao date not null,
-  data_devolucao date,
+  retirada_em timestamptz not null default now(),
+  prevista_devolucao_em timestamptz not null,
+  devolvido_em timestamptz,
   status text not null default 'Emprestado'
     check (status in ('Emprestado','Devolvido')),
-  check (data_prevista_devolucao >= data_retirada)
+  check (prevista_devolucao_em >= retirada_em)
 );
 
 -- Anti-conflito: só 1 empréstimo aberto por equipamento, mesmo com cliques simultâneos
@@ -95,7 +95,8 @@ insert into equipamentos (nome, tipo) values
   ('iPad','iPad');
 
 insert into professores (nome, papel) values
-  ('Matheus','gerente'),
+  ('Rafael','gerente'),
+  ('Matheus','professor'),
   ('Cauã','professor'),
   ('Keverson','professor'),
   ('Josi','professor'),
@@ -104,4 +105,4 @@ insert into professores (nome, papel) values
 -- 7) Depois de criar cada usuário em Authentication > Users, ligue-o ao professor:
 --   update professores
 --   set user_id = (select id from auth.users where email = 'EMAIL_DO_PROFESSOR')
---   where nome = 'Matheus';
+--   where nome = 'Rafael';

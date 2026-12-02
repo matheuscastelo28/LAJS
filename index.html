@@ -41,7 +41,7 @@
   .stat.vermelho{background:var(--vermelho-claro);color:#B91C1C}
   .busca{position:relative;margin-top:16px}
   .busca span{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.6}
-  input[type=search],input[type=date],input[type=email],input[type=password]{width:100%;padding:14px;font-size:16px;border:2px solid var(--borda);border-radius:16px;background:#FFFAFF;outline:none;font-family:inherit;color:var(--texto)}
+  input[type=search],input[type=date],input[type=datetime-local],input[type=email],input[type=password]{width:100%;padding:14px;font-size:16px;border:2px solid var(--borda);border-radius:16px;background:#FFFAFF;outline:none;font-family:inherit;color:var(--texto)}
   input[type=search]{padding-left:42px}
   input:focus{border-color:var(--violeta);background:#fff}
   input.erro{border-color:var(--vermelho)}
@@ -150,11 +150,11 @@
       <div class="chips" id="chips"></div>
       <div class="dica" id="dica-prof"></div>
       <div class="msg-erro" id="erro-professor"></div>
-      <div class="passo"><b>3</b> Data de retirada</div>
-      <input id="data_retirada" type="date">
+      <div class="passo"><b>3</b> Retirada (dia e hora)</div>
+      <input id="data_retirada" type="datetime-local">
       <div class="msg-erro" id="erro-data"></div>
-      <div class="passo"><b>4</b> Previsão de devolução</div>
-      <input id="data_prevista" type="date">
+      <div class="passo"><b>4</b> Devolução prevista (dia e hora)</div>
+      <input id="data_prevista" type="datetime-local">
       <div class="msg-erro" id="erro-prevista"></div>
       <button class="btn" id="salvar">Salvar empréstimo</button>
     </div>
@@ -191,15 +191,17 @@
   let filtro = "Todos", selEquip = null, selProf = null, eu = null; // eu = {id, nome, papel, user_id}
 
   const $ = (id) => document.getElementById(id);
-  const hoje = () => new Date().toLocaleDateString("sv"); // AAAA-MM-DD no fuso do aparelho
-  const amanha = () => new Date(Date.now() + 86400000).toLocaleDateString("sv");
+  // Data e hora no fuso do aparelho, no formato do campo: AAAA-MM-DDTHH:MM
+  const aLocal = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  const agoraLocal = () => aLocal(new Date());
+  const maisHoras = (h) => aLocal(new Date(Date.now() + h * 3600000));
   const ehGerente = () => eu && eu.papel === "gerente";
   const equipPorId = (id) => equipamentos.find(e => e.id === id);
   const nomeEquip = (id) => (equipPorId(id) || {}).nome || "Equipamento " + id;
   const icone = (id) => ICONES[(equipPorId(id) || {}).tipo] || "📦";
   const quem = (x) => x.professor ? x.professor.nome : "?";
-  const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
-  const atrasado = (x) => x.status === "Emprestado" && x.data_prevista_devolucao < hoje();
+  const quando = (iso) => iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+  const atrasado = (x) => x.status === "Emprestado" && new Date(x.prevista_devolucao_em) < new Date();
   const podeDevolver = (x) => ehGerente() || x.id_professor === eu.id;
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
 
@@ -212,9 +214,9 @@
     document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === tela));
     document.querySelectorAll("nav button").forEach(b => b.classList.toggle("ativo", b.dataset.tela === tela));
     if (tela === "tela-novo") {
-      $("data_retirada").value = hoje(); $("data_retirada").max = hoje();
-      $("data_prevista").value = amanha(); $("data_prevista").min = hoje();
-      selProf = eu.id; limparErros(); desenharNovo();
+      $("data_retirada").value = agoraLocal(); $("data_retirada").max = agoraLocal();
+      $("data_prevista").value = maisHoras(2); $("data_prevista").min = agoraLocal();
+      selProf = ehGerente() ? null : eu.id; limparErros(); desenharNovo();
     }
     window.scrollTo(0, 0);
   }
@@ -252,7 +254,7 @@
       $("erro-login").textContent = "Seu e-mail ainda não foi liberado. Fale com o Matheus.";
       return;
     }
-    professores = p.data; eu = meu; selProf = eu.id;
+    professores = p.data; eu = meu; selProf = ehGerente() ? null : eu.id;
     $("nome-prof").textContent = "Olá, " + eu.nome + "!" + (ehGerente() ? " 👑 Gerente" : "");
     $("tela-login").style.display = "none"; $("app").style.display = "block";
     $("nav").style.display = "flex"; $("quem").style.display = "block";
@@ -297,8 +299,8 @@
       const card = el("div", "card " + cls + (atr ? " atrasado" : ""));
       const info = el("div", "info");
       const detalhe = x.status === "Devolvido"
-        ? quem(x) + " · " + dataBR(x.data_retirada) + " → devolvido " + dataBR(x.data_devolucao)
-        : quem(x) + " · retirou " + dataBR(x.data_retirada) + " · devolve até " + dataBR(x.data_prevista_devolucao);
+        ? quem(x) + " · " + quando(x.retirada_em) + " → devolvido " + quando(x.devolvido_em)
+        : quem(x) + " · retirou " + quando(x.retirada_em) + " · devolve até " + quando(x.prevista_devolucao_em);
       info.append(el("div", "t", nomeEquip(x.id_equipamento)), el("div", "s", detalhe));
       card.append(el("div", "ico", icone(x.id_equipamento)), info,
         el("span", "pill " + (atr ? "atrasado" : cls), atr ? "Atrasado ⚠️" : x.status));
@@ -323,7 +325,7 @@
       box.appendChild(t);
     });
     const chips = $("chips"); chips.innerHTML = "";
-    professores.forEach(p => {
+    professores.filter(p => p.papel === "professor").forEach(p => {
       const c = el("button", "chip" + (selProf === p.id ? " sel" : ""), p.nome);
       c.type = "button"; c.disabled = !(ehGerente() || p.id === eu.id);
       c.onclick = () => { selProf = p.id; $("erro-professor").textContent = ""; desenharNovo(); };
@@ -345,7 +347,7 @@
       const card = el("div", "card emprestado" + (atr ? " atrasado" : ""));
       const info = el("div", "info");
       info.append(el("div", "t", nomeEquip(x.id_equipamento)),
-        el("div", "s", quem(x) + " · devolve até " + dataBR(x.data_prevista_devolucao) + (atr ? " ⚠️ atrasado" : "")));
+        el("div", "s", quem(x) + " · devolve até " + quando(x.prevista_devolucao_em) + (atr ? " ⚠️ atrasado" : "")));
       let acao;
       if (podeDevolver(x)) { acao = el("button", "btn-dev", "Devolver"); acao.onclick = () => devolver(x); }
       else acao = el("div", "so-dono", "Só " + quem(x) + " ou o gerente");
@@ -362,14 +364,14 @@
 
   async function salvar() {
     limparErros();
-    const data_retirada = $("data_retirada").value, data_prevista = $("data_prevista").value;
+    const retirada = $("data_retirada").value, prevista = $("data_prevista").value;
     let ok = true;
     if (!selEquip) { $("erro-equipamento").textContent = "Escolha um equipamento."; ok = false; }
     if (!selProf) { $("erro-professor").textContent = "Escolha quem está retirando."; ok = false; }
-    if (!data_retirada) { $("erro-data").textContent = "Informe a data."; $("data_retirada").classList.add("erro"); ok = false; }
-    else if (data_retirada > hoje()) { $("erro-data").textContent = "A data não pode ser no futuro."; $("data_retirada").classList.add("erro"); ok = false; }
-    if (!data_prevista) { $("erro-prevista").textContent = "Informe a previsão de devolução."; $("data_prevista").classList.add("erro"); ok = false; }
-    else if (data_retirada && data_prevista < data_retirada) { $("erro-prevista").textContent = "A previsão não pode ser antes da retirada."; $("data_prevista").classList.add("erro"); ok = false; }
+    if (!retirada) { $("erro-data").textContent = "Informe dia e hora."; $("data_retirada").classList.add("erro"); ok = false; }
+    else if (new Date(retirada) > new Date(Date.now() + 60000)) { $("erro-data").textContent = "A retirada não pode ser no futuro."; $("data_retirada").classList.add("erro"); ok = false; }
+    if (!prevista) { $("erro-prevista").textContent = "Informe dia e hora da devolução."; $("data_prevista").classList.add("erro"); ok = false; }
+    else if (retirada && new Date(prevista) < new Date(retirada)) { $("erro-prevista").textContent = "A devolução não pode ser antes da retirada."; $("data_prevista").classList.add("erro"); ok = false; }
     if (!ok) return;
 
     $("salvar").disabled = true;
@@ -380,7 +382,7 @@
 
     const { error } = await db.from("emprestimos").insert({
       id_equipamento: selEquip, id_professor: selProf,
-      data_retirada, data_prevista_devolucao: data_prevista, status: "Emprestado"
+      retirada_em: new Date(retirada).toISOString(), prevista_devolucao_em: new Date(prevista).toISOString(), status: "Emprestado"
     });
     $("salvar").disabled = false;
     if (error) {
@@ -397,7 +399,7 @@
   // ---------- ATUALIZAR (devolver): nunca apaga linha ----------
   async function devolver(x) {
     if (!confirm("Confirmar a devolução de " + nomeEquip(x.id_equipamento) + "?")) return;
-    const { error } = await db.from("emprestimos").update({ status: "Devolvido", data_devolucao: hoje() }).eq("id", x.id);
+    const { error } = await db.from("emprestimos").update({ status: "Devolvido", devolvido_em: new Date().toISOString() }).eq("id", x.id);
     if (error) { console.error(error); return aviso("Não foi possível devolver: " + error.message, "falha"); }
     aviso("Devolução registrada!", "ok");
     await carregar();
@@ -417,7 +419,7 @@
   $("sair").onclick = sair;
   $("data_retirada").oninput = () => {
     $("erro-data").textContent = ""; $("data_retirada").classList.remove("erro");
-    $("data_prevista").min = $("data_retirada").value || hoje();
+    $("data_prevista").min = $("data_retirada").value || agoraLocal();
   };
   $("data_prevista").oninput = () => { $("erro-prevista").textContent = ""; $("data_prevista").classList.remove("erro"); };
 

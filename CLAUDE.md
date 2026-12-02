@@ -37,15 +37,15 @@ Tabelas (nomes e colunas intocáveis):
 
 * `professores(id, nome, papel 'gerente'|'professor', user_id → auth.users, opcional)`
 * `equipamentos(id, nome, tipo, estado)`
-* `emprestimos(id, id_equipamento FK→equipamentos.id, id_professor FK→professores.id, registrado_por, data_retirada, data_prevista_devolucao, data_devolucao, status)` com `status` em `'Emprestado'` ou `'Devolvido'` (primeira letra maiúscula)
+* `emprestimos(id, id_equipamento FK→equipamentos.id, id_professor FK→professores.id, registrado_por, retirada_em, prevista_devolucao_em, devolvido_em, status)` com `status` em `'Emprestado'` ou `'Devolvido'` (primeira letra maiúscula)
 
 Regras de negócio:
 
 * 1 linha = 1 empréstimo. Devolver = atualizar `status` para `Devolvido` e preencher `data_devolucao`. Nunca apagar linhas.
 * Equipamento com status `Emprestado` não pode ser emprestado de novo (tela e índice único parcial no banco, contra cliques simultâneos).
-* Data de retirada não pode ser futura.
-* Professores: Matheus (gerente), Cauã, Keverson, Josi e Madison. O gerente escolhe quem retira e pode devolver qualquer item; o professor comum só retira e devolve em nome próprio.
-* Todo empréstimo tem data de retirada (não futura) e data prevista de devolução (não anterior à retirada). Aberto e com prevista vencida = "Atrasado".
+* A retirada (dia e hora) não pode ser futura.
+* Gerente: Rafael (nome de exemplo, pode ser trocado). Professores: Matheus, Cauã, Keverson, Josi e Madison. O gerente escolhe quem retira e pode devolver qualquer item; o professor comum só retira e devolve em nome próprio.
+* Todo empréstimo tem retirada e devolução prevista com **dia e hora** (ex.: das 14h às 16h); a prevista não pode ser antes da retirada. Aberto e com prevista vencida = "Atrasado".
 
 Telas: `tela-painel` (contadores, busca, filtros, lista), `tela-login`, `tela-novo` (escolher equipamento e data; professor = quem está logado) e `tela-devolver` (lista de emprestados e botão Devolver com confirmação).
 
