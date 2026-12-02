@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1E3A8A">
+<title>Equipamentos · LAJS</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --azul:#2563EB;--azul-esc:#1E3A8A;--azul-claro:#DBEAFE;
+    --verde:#059669;--verde-claro:#D1FAE5;--laranja:#C2410C;--laranja-claro:#FFEDD5;
+    --vermelho:#DC2626;--fundo:#EEF2F7;--borda:#E2E8F0;--texto:#0F172A;--suave:#64748B;
+    --sombra:0 1px 2px rgba(15,23,42,.06),0 4px 14px rgba(15,23,42,.06)
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);font-size:16px}
+  header{background:linear-gradient(135deg,#1E3A8A,#2563EB);color:#fff;padding:22px 20px 56px}
+  .topo{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:22px}
+  header h1{margin:0;font-size:20px;letter-spacing:-.2px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.85}
+  main{max-width:520px;margin:-36px auto 0;padding:0 16px 110px}
+  .painel-caixa{background:#fff;border-radius:18px;box-shadow:var(--sombra);padding:16px}
+  .tela{display:none}.tela.ativa{display:block}
+  h2{font-size:20px;margin:0 0 4px}
+  .sub{color:var(--suave);font-size:14px;margin:0 0 6px}
+  .passo{display:flex;align-items:center;gap:10px;font-weight:700;margin:22px 0 10px}
+  .passo b{width:26px;height:26px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:13px}
+
+  /* painel */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{border-radius:16px;padding:14px 16px}
+  .stat .n{font-size:32px;font-weight:800;line-height:1}
+  .stat .l{font-size:13px;font-weight:600;margin-top:4px}
+  .stat.laranja{background:var(--laranja-claro);color:var(--laranja)}
+  .stat.verde{background:var(--verde-claro);color:#047857}
+  .busca{position:relative;margin-top:16px}
+  .busca span{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
+  input[type=search],input[type=date]{width:100%;padding:14px 14px 14px 42px;font-size:16px;border:1.5px solid var(--borda);border-radius:14px;background:#F8FAFC;outline:none}
+  input[type=date]{padding-left:14px}
+  input:focus{border-color:var(--azul);background:#fff}
+  input.erro{border-color:var(--vermelho)}
+  .filtros{display:flex;gap:6px;margin:12px 0 4px;background:#F1F5F9;padding:5px;border-radius:14px}
+  .filtros button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:transparent;font-weight:700;font-size:13px;color:var(--suave);cursor:pointer}
+  .filtros button.ativo{background:#fff;color:var(--azul);box-shadow:var(--sombra)}
+  .card{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:12px;margin-top:10px;box-shadow:var(--sombra)}
+  .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;flex:none;background:#F1F5F9}
+  .card.emprestado .ico{background:var(--laranja-claro)}.card.devolvido .ico{background:var(--verde-claro)}
+  .info{flex:1;min-width:0}
+  .info .t{font-weight:800}
+  .info .s{font-size:13px;color:var(--suave);margin-top:2px}
+  .pill{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .pill.emprestado{background:var(--laranja-claro);color:var(--laranja)}
+  .pill.devolvido{background:var(--verde-claro);color:#047857}
+  .vazio{text-align:center;color:var(--suave);padding:34px 0}
+  .vazio .big{font-size:34px;display:block;margin-bottom:6px}
+
+  /* novo */
+  .grupo{font-size:12px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.6px;margin:14px 0 8px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .tile{border:2px solid var(--borda);background:#fff;border-radius:16px;padding:12px 6px;text-align:center;cursor:pointer;font-family:inherit;color:var(--texto)}
+  .tile .e{font-size:26px;display:block}
+  .tile .n{font-size:12.5px;font-weight:700;margin-top:4px;display:block}
+  .tile.sel{border-color:var(--azul);background:var(--azul-claro)}
+  .tile.ocupado{opacity:.45;cursor:not-allowed;background:#F1F5F9}
+  .tile small{display:block;font-size:10.5px;color:var(--laranja);font-weight:800;margin-top:2px}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{border:2px solid var(--borda);background:#fff;border-radius:999px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--texto)}
+  .chip.sel{border-color:var(--azul);background:var(--azul);color:#fff}
+  .msg-erro{color:var(--vermelho);font-size:13px;font-weight:600;margin-top:6px;min-height:16px}
+  .btn{display:block;width:100%;padding:17px;font-size:17px;font-weight:800;border:0;border-radius:16px;background:linear-gradient(135deg,#2563EB,#1D4ED8);color:#fff;cursor:pointer;margin-top:20px;box-shadow:0 6px 16px rgba(37,99,235,.35)}
+  .btn:disabled{opacity:.5}
+  .btn-dev{border:0;background:var(--verde);color:#fff;font-weight:800;font-size:14px;padding:12px 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+
+  /* navegação */
+  nav{position:fixed;bottom:12px;left:12px;right:12px;max-width:496px;margin:0 auto;display:flex;background:#fff;border-radius:20px;box-shadow:0 8px 30px rgba(15,23,42,.18);padding:6px}
+  nav button{flex:1;padding:9px 4px;border:0;background:none;border-radius:14px;font-size:12px;font-weight:700;color:var(--suave);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+  nav button span{font-size:20px}
+  nav button.ativo{background:var(--azul-claro);color:var(--azul)}
+  #aviso{position:fixed;top:14px;left:14px;right:14px;max-width:492px;margin:0 auto;padding:14px 16px;border-radius:14px;color:#fff;font-weight:700;font-size:15px;display:none;z-index:10;box-shadow:var(--sombra)}
+  #aviso.ok{background:var(--verde);display:block}#aviso.falha{background:var(--vermelho);display:block}
+  #config{background:#FEF3C7;border:1px solid #F59E0B;color:#92400E;padding:14px;border-radius:14px;font-size:14px;margin-bottom:12px;display:none}
+</style>
+</head>
+<body>
+<div id="aviso"></div>
+<header>
+  <div class="topo">
+    <div class="logo">🎬</div>
+    <div><h1>Equipamentos LAJS</h1><p>Controle de empréstimos</p></div>
+  </div>
+</header>
+<main>
+  <div id="config">Falta configurar: troque os dois <b>COLE_AQUI</b> no topo do script pela Project URL e pela Publishable key do Supabase.</div>
+
+  <!-- TELA 1: painel (Ler) -->
+  <section id="tela-painel" class="tela ativa">
+    <div class="painel-caixa">
+      <div class="stats">
+        <div class="stat laranja"><div class="n" id="n-emprestados">–</div><div class="l">Emprestados agora</div></div>
+        <div class="stat verde"><div class="n" id="n-disponiveis">–</div><div class="l">Disponíveis</div></div>
+      </div>
+      <div class="busca"><span>🔍</span><input id="busca" type="search" placeholder="Buscar equipamento ou professor..."></div>
+      <div class="filtros" id="filtros">
+        <button data-f="Todos" class="ativo">Todos</button>
+        <button data-f="Emprestado">Emprestados</button>
+        <button data-f="Devolvido">Devolvidos</button>
+      </div>
+      <div id="lista"></div>
+    </div>
+  </section>
+
+  <!-- TELA 2: novo empréstimo (Criar) -->
+  <section id="tela-novo" class="tela">
+    <div class="painel-caixa">
+      <h2>Novo empréstimo</h2>
+      <p class="sub">Escolha o equipamento e quem vai retirar.</p>
+      <div class="passo"><b>1</b> Qual equipamento?</div>
+      <div id="tiles"></div>
+      <div class="msg-erro" id="erro-equipamento"></div>
+      <div class="passo"><b>2</b> Quem está retirando?</div>
+      <div class="chips" id="chips"></div>
+      <div class="msg-erro" id="erro-responsavel"></div>
+      <div class="passo"><b>3</b> Data de retirada</div>
+      <input id="data_retirada" type="date">
+      <div class="msg-erro" id="erro-data"></div>
+      <button class="btn" id="salvar">Salvar empréstimo</button>
+    </div>
+  </section>
+
+  <!-- TELA 3: devolver (Atualizar) -->
+  <section id="tela-devolver" class="tela">
+    <div class="painel-caixa">
+      <h2>Registrar devolução</h2>
+      <p class="sub">Toque em Devolver quando o equipamento voltar.</p>
+      <div id="lista-devolver"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-tela="tela-painel" class="ativo"><span>📋</span>Painel</button>
+  <button data-tela="tela-novo"><span>➕</span>Novo</button>
+  <button data-tela="tela-devolver"><span>↩️</span>Devolver</button>
+</nav>
+
+<script>
+  // ====== CONFIGURAÇÃO (troque os dois COLE_AQUI) ======
+  const SUPABASE_URL = "COLE_AQUI";
+  const SUPABASE_KEY = "COLE_AQUI"; // use a Publishable key (nunca a secret / service_role)
+  // =====================================================
+
+  // Quem pode retirar equipamentos (edite aqui para incluir mais pessoas)
+  const PROFESSORES = ["Matheus", "Josi", "Hilbert", "Keverson", "Cauã"];
+  // Ícone de cada tipo de equipamento
+  const ICONES = { "Computador": "💻", "Microfone": "🎤", "Celular": "📱", "Tablet": "📲", "Câmera": "📷" };
+
+  const configurado = SUPABASE_URL !== "COLE_AQUI" && SUPABASE_KEY !== "COLE_AQUI";
+  const db = configurado ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+  let equipamentos = [], emprestimos = [], filtro = "Todos", selEquip = null, selResp = null;
+
+  const $ = (id) => document.getElementById(id);
+  const hoje = () => new Date().toLocaleDateString("sv"); // AAAA-MM-DD no fuso do aparelho
+  const equipPorId = (id) => equipamentos.find(e => e.id === id);
+  const nomeEquip = (id) => (equipPorId(id) || {}).nome || "Equipamento " + id;
+  const icone = (id) => ICONES[(equipPorId(id) || {}).tipo] || "📦";
+  const dataBR = (d) => d ? d.split("-").reverse().join("/") : "";
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+
+  function aviso(texto, tipo) {
+    const a = $("aviso"); a.textContent = texto; a.className = tipo;
+    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.className = "", 3500);
+  }
+
+  function irPara(tela) {
+    document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === tela));
+    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("ativo", b.dataset.tela === tela));
+    if (tela === "tela-novo") { $("data_retirada").value = hoje(); $("data_retirada").max = hoje(); limparErros(); desenharNovo(); }
+    window.scrollTo(0, 0);
+  }
+
+  // ---------- LER dados do banco ----------
+  async function carregar() {
+    if (!configurado) { $("config").style.display = "block"; return; }
+    const [e, m] = await Promise.all([
+      db.from("equipamentos").select("*").order("nome"),
+      db.from("emprestimos").select("*").order("id", { ascending: false })
+    ]);
+    if (e.error || m.error) {
+      console.error(e.error || m.error);
+      aviso("Não foi possível falar com o banco. Veja o Console (F12).", "falha");
+      return;
+    }
+    equipamentos = e.data; emprestimos = m.data;
+    desenhar();
+  }
+
+  const ativos = () => emprestimos.filter(x => x.status === "Emprestado");
+  function desenhar() { desenharPainel(); desenharNovo(); desenharDevolver(); }
+
+  function desenharPainel() {
+    const nAtivos = ativos().length;
+    $("n-emprestados").textContent = nAtivos;
+    $("n-disponiveis").textContent = Math.max(equipamentos.length - nAtivos, 0);
+    const q = $("busca").value.trim().toLowerCase();
+    const itens = emprestimos.filter(x =>
+      (filtro === "Todos" || x.status === filtro) &&
+      (nomeEquip(x.id_equipamento).toLowerCase().includes(q) || (x.responsavel || "").toLowerCase().includes(q)));
+    const lista = $("lista"); lista.innerHTML = "";
+    if (!itens.length) {
+      const v = el("div", "vazio"); v.append(el("span", "big", "📭"), document.createTextNode("Nenhum empréstimo ainda")); lista.appendChild(v); return;
+    }
+    itens.forEach(x => {
+      const cls = x.status === "Emprestado" ? "emprestado" : "devolvido";
+      const card = el("div", "card " + cls);
+      const info = el("div", "info");
+      info.append(el("div", "t", nomeEquip(x.id_equipamento)),
+        el("div", "s", x.responsavel + " · " + dataBR(x.data_retirada) + (x.data_devolucao ? " → " + dataBR(x.data_devolucao) : "")));
+      card.append(el("div", "ico", icone(x.id_equipamento)), info, el("span", "pill " + cls, x.status));
+      lista.appendChild(card);
+    });
+  }
+
+  // ---------- tela Novo: equipamentos (tiles) e professores (chips) ----------
+  function desenharNovo() {
+    const ocupados = new Set(ativos().map(x => x.id_equipamento));
+    if (selEquip && ocupados.has(selEquip)) selEquip = null;
+    const box = $("tiles"); box.innerHTML = "";
+    const tipos = [...new Set(equipamentos.map(e => e.tipo || "Outros"))];
+    tipos.forEach(tipo => {
+      box.appendChild(el("div", "grupo", (ICONES[tipo] || "📦") + " " + tipo));
+      const grade = el("div", "tiles");
+      equipamentos.filter(e => (e.tipo || "Outros") === tipo).forEach(e => {
+        const ocupado = ocupados.has(e.id);
+        const t = el("button", "tile" + (ocupado ? " ocupado" : "") + (selEquip === e.id ? " sel" : ""));
+        t.type = "button"; t.dataset.id = e.id; t.disabled = ocupado;
+        t.append(el("span", "e", ICONES[tipo] || "📦"), el("span", "n", e.nome));
+        if (ocupado) t.appendChild(el("small", "", "Emprestado"));
+        t.onclick = () => { selEquip = e.id; $("erro-equipamento").textContent = ""; desenharNovo(); };
+        grade.appendChild(t);
+      });
+      box.appendChild(grade);
+    });
+    const chips = $("chips"); chips.innerHTML = "";
+    PROFESSORES.forEach(nome => {
+      const c = el("button", "chip" + (selResp === nome ? " sel" : ""), nome);
+      c.type = "button"; c.dataset.nome = nome;
+      c.onclick = () => { selResp = nome; $("erro-responsavel").textContent = ""; desenharNovo(); };
+      chips.appendChild(c);
+    });
+  }
+
+  function desenharDevolver() {
+    const lista = $("lista-devolver"); lista.innerHTML = "";
+    const abertos = ativos();
+    if (!abertos.length) {
+      const v = el("div", "vazio"); v.append(el("span", "big", "✅"), document.createTextNode("Nenhum equipamento para devolver")); lista.appendChild(v); return;
+    }
+    abertos.forEach(x => {
+      const card = el("div", "card emprestado");
+      const info = el("div", "info");
+      info.append(el("div", "t", nomeEquip(x.id_equipamento)), el("div", "s", x.responsavel + " · desde " + dataBR(x.data_retirada)));
+      const b = el("button", "btn-dev", "Devolver"); b.onclick = () => devolver(x);
+      card.append(el("div", "ico", icone(x.id_equipamento)), info, b);
+      lista.appendChild(card);
+    });
+  }
+
+  // ---------- CRIAR empréstimo ----------
+  function limparErros() {
+    ["equipamento", "responsavel", "data"].forEach(k => $("erro-" + k).textContent = "");
+    $("data_retirada").classList.remove("erro");
+  }
+
+  async function salvar() {
+    if (!configurado) return aviso("Configure a URL e a chave primeiro.", "falha");
+    limparErros();
+    const data_retirada = $("data_retirada").value;
+    let ok = true;
+    if (!selEquip) { $("erro-equipamento").textContent = "Escolha um equipamento."; ok = false; }
+    if (!selResp) { $("erro-responsavel").textContent = "Escolha quem está retirando."; ok = false; }
+    if (!data_retirada) { $("erro-data").textContent = "Informe a data."; $("data_retirada").classList.add("erro"); ok = false; }
+    else if (data_retirada > hoje()) { $("erro-data").textContent = "A data não pode ser no futuro."; $("data_retirada").classList.add("erro"); ok = false; }
+    if (!ok) return;
+
+    $("salvar").disabled = true;
+    // Confere no banco (dado mais novo) se o equipamento já está emprestado
+    const check = await db.from("emprestimos").select("id").eq("id_equipamento", selEquip).eq("status", "Emprestado").limit(1);
+    if (check.error) { $("salvar").disabled = false; console.error(check.error); return aviso("Erro ao consultar o banco.", "falha"); }
+    if (check.data.length) { $("salvar").disabled = false; $("erro-equipamento").textContent = "Este equipamento já está emprestado."; await carregar(); return; }
+
+    const { error } = await db.from("emprestimos").insert({ id_equipamento: selEquip, responsavel: selResp, data_retirada, status: "Emprestado" });
+    $("salvar").disabled = false;
+    if (error) { console.error(error); return aviso("Não salvou: " + error.message, "falha"); }
+    selEquip = null; selResp = null;
+    aviso("Salvo com sucesso!", "ok");
+    await carregar(); irPara("tela-painel");
+  }
+
+  // ---------- ATUALIZAR (devolver): nunca apaga linha ----------
+  async function devolver(x) {
+    if (!confirm("Confirmar a devolução de " + nomeEquip(x.id_equipamento) + "?")) return;
+    const { error } = await db.from("emprestimos").update({ status: "Devolvido", data_devolucao: hoje() }).eq("id", x.id);
+    if (error) { console.error(error); return aviso("Não foi possível devolver: " + error.message, "falha"); }
+    aviso("Devolução registrada!", "ok");
+    await carregar();
+  }
+
+  // ---------- eventos ----------
+  document.querySelectorAll("nav button").forEach(b => b.onclick = () => irPara(b.dataset.tela));
+  document.querySelectorAll("#filtros button").forEach(b => b.onclick = () => {
+    filtro = b.dataset.f;
+    document.querySelectorAll("#filtros button").forEach(x => x.classList.toggle("ativo", x === b));
+    desenharPainel();
+  });
+  $("busca").oninput = desenharPainel;
+  $("salvar").onclick = salvar;
+  $("data_retirada").oninput = () => { $("erro-data").textContent = ""; $("data_retirada").classList.remove("erro"); };
+  desenharNovo();
+  carregar();
+</script>
+</body>
+</html>
